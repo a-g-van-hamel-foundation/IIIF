@@ -1,25 +1,28 @@
-$( document ).ready(function($) {
+"use strict";
 
-	const tifyViewers = document.querySelectorAll(".iiif-tify-viewer");
-	tifyViewers.forEach( function(el) {
-		initTifyViewer(el, el.dataset);
+( function() {
+
+	const tifyViewers = document.querySelectorAll( ".iiif-tify-viewer" );
+	tifyViewers.forEach( function( el ) {
+		initTifyViewer( el, el.dataset );
 	});
 
 	function initTifyViewer(el, settings) {
-		const id = el.getAttribute("id");
+		const id = el.getAttribute( "id" );
 		//console.log( "Testing TIFY..." );
-		const TIFY = require("ext.iiif.lib.tify");
+		const TIFY = require( "ext.iiif.lib.tify" );
 		const options = {
 			container: "#" + id,
 			manifestUrl: settings.manifest ?? ""
 		};
-		if (settings.annotationsVisible == "true") {
+
+		if ( settings.annotationsVisible == "true" ) {
 			options.annotationsVisible = true;
 		}
-		if (settings.canvasIndex !== "" ) {
+		if ( settings.canvasIndex !== "" ) {
 			// console.log( "canvasIndex", settings.canvasIndex );
-			const pagesToBeSet = settings.canvasIndex.split(",");
-			const mappedPages = pagesToBeSet.map((x) => parseInt(x) );
+			const pagesToBeSet = settings.canvasIndex.split( "," );
+			const mappedPages = pagesToBeSet.map( ( x ) => parseInt( x ) );
 			options.pages = mappedPages;
 		}
 
@@ -32,7 +35,7 @@ $( document ).ready(function($) {
 			if ( settings.setview !== undefined ) {
 				// Consider doing this check in the parser function directly
 				const viewOptions = [ "export", "help", "info", "fulltext", "text", "thumbnails", "toc" ];
-				if ( viewOptions.indexOf(settings.setview) != -1 ) {
+				if ( viewOptions.indexOf( settings.setview ) != -1 ) {
 					tifyViewer.setView( settings.view );
 				}
 			}
@@ -88,5 +91,4 @@ $( document ).ready(function($) {
 	*/
 
 
-});
-// forgot something here
+}() );

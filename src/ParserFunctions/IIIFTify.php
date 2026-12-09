@@ -25,10 +25,11 @@ class IIIFTify {
 		$paramsAllowed = [
 			"manifest" => null,
 			"canvasindex" => "",
+			"canvasid" => null,
 			"annotationsvisible" => "true",// annotationsVisible
 			"setview" => null
 		];
-		[ $manifestUrl, $canvasIndex, $annotationsVisible, $setView ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsAllowed ) );
+		[ $manifestUrl, $canvasIndex, $canvasId, $annotationsVisible, $setView ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsAllowed ) );
 
 		$attributes = [
 			"id" => "iiif-tify-viewer-" . rand(10000,99999),
@@ -38,6 +39,9 @@ class IIIFTify {
 			"data-canvas-index" => $canvasIndex,
 			"style" => "height: 640px"
 		];
+		if ( $canvasId !== null ) {
+			$attributes["data-canvas-id"] = $canvasId;
+		}
 		if ( $setView !== null ) {
 			$attributes["data-setview"] = $setView;
 		}
