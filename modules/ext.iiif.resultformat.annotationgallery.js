@@ -3,7 +3,6 @@
 ( function () {
 
 	const Vue = require("vue");
-	//const Vuex = require("vuex");	
 
 	function htmldecode(str) {
 		var txt = document.createElement("textarea");
@@ -20,19 +19,8 @@
 			settings,
 			configProps
 		} );
-		//createdApp.use(Vuex);
 		createdApp.mount( item );
 	}
-
-	/* OLD METHOD
-	const iiifAnnotationGalleries = document.querySelectorAll(".iiif-annotation-gallery");
-	iiifAnnotationGalleries.forEach( function(item) {
-		var App = require( "ext.iiif.gallery.components" ).Gallery;
-		if (typeof App !== "undefined") {
-			fetchDataAndMountApp( Vue, App, item );
-		}
-	});
-	*/
 
 	var App = require( "ext.iiif.gallery.components" ).Gallery;
 

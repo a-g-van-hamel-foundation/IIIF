@@ -1,20 +1,18 @@
 "use strict";
 
 ( function() {
-	const Vue = require("vue");
-	const Vuex = require("vuex");
+	const Vue = require( "vue" );
 
-	function initDraggable( Vue, Vuex, App, item ) {
+	function initDraggable( Vue, App, item ) {
 		//const Draggable = require("ext.iiif.lib.draggable");
-		const createdApp = Vue.createMwApp( App, {});
-		createdApp.use(Vuex);
+		const createdApp = Vue.createMwApp( App, {} );
 		createdApp.mount( item );
 	}
 
-	const draggableWidgets = document.querySelectorAll(".iiif-draggable-widget");
-	draggableWidgets.forEach( function(item) {
+	const draggableWidgets = document.querySelectorAll( ".iiif-draggable-widget" );
+	draggableWidgets.forEach( function( item ) {
 		var App = require( "ext.iiif.draggable.components" ).Draggable;
-		initDraggable( Vue, Vuex, App, item );
+		initDraggable( Vue, App, item );
 	});
 
 }() );
