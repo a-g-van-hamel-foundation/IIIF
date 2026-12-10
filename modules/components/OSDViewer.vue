@@ -5,7 +5,7 @@
 			class="osd-nav-toolbar"
 			:id="toolbarId"
 			:length="length"
-			:initial-index="pageIndex"
+			:initial-index="currentCanvasIndex"
 			:menu-items="tocMenuItems"
 			:is-enabled="isNavigationEnabled"
 			@send-nav-direction="getNavDirection"
@@ -28,11 +28,12 @@
 </template>
 
 <script>
-const { defineComponent, ref, computed } = require("vue");
-const store = require("ext.iiif.annotator.store");
-const OpenSeadragon = require("openseadragon");
-const OSDViewerNavigation = require("./OSDViewerNavigation.vue");
-const OSDViewerTools = require("./OSDViewerTools.vue");
+const { defineComponent, ref, computed, watch, onMounted } = require("vue");
+const useManifestStore = require( "../stores/manifest.js" );
+const { storeToRefs } = require( "pinia" );
+const OpenSeadragon = require( "openseadragon" );
+const OSDViewerNavigation = require( "./OSDViewerNavigation.vue" );
+const OSDViewerTools = require ("./OSDViewerTools.vue" );
 
 module.exports = defineComponent( {
 	name: "OSDViewer",
@@ -70,83 +71,135 @@ module.exports = defineComponent( {
 			type: Boolean, default: false
 		}
 	},
-	data() {
-		return {
-			toolbarId: this.id + "-toolbar",
-			options: {
-				id: this.id,
-				prefixUrl: this.prefixUrl,
-				sequenceMode: this.sequenceMode,
-				tileSources: this.tileSources,
-				showRotationControl: true,
-				showSequenceControl: false,
-				showNavigationControl: false,
-				preserveViewport: true,
-				maxZoomPixelRatio: 4,
-				toolbar: this.toolbarId,
-				// showReferenceStrip: false,
-				initialPage: this.pageIndex ?? 0
-			},
-			OSDViewer: null,
-			length: this.tileSources.length,
-			rotation: 0,
-			fullScreen: false
-		}
+	// OSDViewerTools: emitAnnotationToggle
+	emits: [ "emitAnnotationToggle" ],
+	updated() {
+		//console.log( "OSDViewer has been updated." );
 	},
-	computed: {
-		
-	},
-	methods: {
-		// initialise OSD viewer and expose it to parent
-		initOSDViewer(options) {
-			this.OSDViewer = new OpenSeadragon.Viewer(options);
-			// Emit viewer back to parent
-			this.$emit('emitOsdViewer', this.OSDViewer);
-			store.commit("updateCurrentCanvas", this.canvasItems[this.pageIndex]);
+	setup( props, { emit } ) {
+		const manifestStore = useManifestStore();
+		const { currentCanvasIndex } = storeToRefs( manifestStore );
 
-			this.OSDViewer.addHandler('page', function(event) {  				
-				this.pageIndex = event.page;
-			});
-			this.OSDViewer.addHandler('open', function(evt) {
+		const OSDViewer = ref( null );
+		const toolbarId = ref( props.id + "-toolbar" );
+		const osdViewerOptions = {
+			id: props.id,
+			prefixUrl: props.prefixUrl,
+			sequenceMode: props.sequenceMode,
+			tileSources: props.tileSources,
+			showRotationControl: true,
+			showSequenceControl: false,
+			showNavigationControl: false,
+			preserveViewport: true,
+			maxZoomPixelRatio: 4,
+			toolbar: toolbarId.value,
+			// showReferenceStrip: false,
+			initialPage: currentCanvasIndex.value ?? 0
+		}
+		const length = ref( props.tileSources.length );
+		onMounted( () => {
+			if ( length.value !== 0 ) {
+				initOSDViewer( osdViewerOptions );
+			}
+		} );
+
+		// Currently unused
+		watch( osdViewerOptions, (n, o) => {
+			if ( n !== o ) {
+				initOSDViewer( n );
+			}
+		} );
+
+		/**
+		 * Initialise OSD viewer with give OSD options
+		 * and expose it to parent.
+		 * canvasItems, OSDViewer
+		 * @param {object} options 
+		 */
+		function initOSDViewer( options ) {
+			OSDViewer.value = new OpenSeadragon.Viewer( options );
+
+			// Emit viewer back to parent
+			emit( 'emitOsdViewer', OSDViewer.value );
+
+			manifestStore.updateCurrentCanvas( currentCanvasIndex.value, props.canvasItems[ currentCanvasIndex.value ] );
+			/*
+			OSDViewer.value.addHandler( "page", function( event ) {
+				// @@@ No need for updatePageIndex( event.page );
+				// because of getNavDirection()
+			} );
+			OSDViewer.value.addHandler( 'open', function( evt ) {
 				//console.log( "OPENED", evt );
 				// includes current canvas id and eventSource
-			});
-		},
-		// Let navigation menu direct to new page index
-		getNavDirection( newIndex ) {
-			var currentIndex = this.getCurrentPageIndex();
-			if ( typeof newIndex !== 'undefined' ) {
-				this.updatePageIndex( newIndex );
+			} );
+			*/
+		}
+
+		/**
+		 * Update and navigate to current canvas.
+		 * @param {int} index
+		 */
+		function updatePageIndex( index ) {
+			// debugLog( "updatePageIndex with index", index );
+
+			// Navigate
+			if ( OSDViewer.value !== null ) {
+				OSDViewer.value.goToPage( index );
 			}
-		},
-		getCurrentPageIndex() {
-			return this.OSDViewer.currentPage();
-		},
-		updatePageIndex(index) {
-			this.debugLog( "updatePageIndex with index", index );
-			this.pageIndex = index;
-			if ( this.OSDViewer !== null ) {
-				this.OSDViewer.goToPage(index);
-			}
-			this.updateCanvasIndexInUrl(index);
-			this.debugLog( "this.canvasItems[index]", this.canvasItems[index] );
-			store.commit("updateCurrentCanvas", this.canvasItems[index]);
-		},
-		updateCanvasIndexInUrl(index) {
+
+			// Update URL
+			updateCanvasIndexInUrl( index );
+
+			// Update store
+			debugLog( "props.canvasItems[index]", props.canvasItems[index] );
+			manifestStore.updateCurrentCanvas( index, props.canvasItems[index] );
+		}
+
+		function updateCanvasIndexInUrl( index ) {
 			const baseUrl = window.location.origin + window.location.pathname;
-			const urlParams = new URLSearchParams(window.location.search);
-			urlParams.set("cdx", index);
+			const urlParams = new URLSearchParams( window.location.search );
+			urlParams.set( "cdx", index );
 			history.replaceState( { canvasIndex: index }, "", baseUrl + "?" + urlParams );
-		},
-		setRotation(newRotation) {
-			this.rotation = newRotation;
-			this.OSDViewer.viewport.setRotation( newRotation );
-		},
-		setFullScreen( fullScreen ) {
-			// We are not using this.OSDViewer.setFullScreen( fullScreen );
-			const osdViewerEl = document.getElementById(this.id);
-			const container = document.getElementById(this.containerId);
-			if ( fullScreen ) {				
+		}
+
+		/**
+		 * Let navigation menu direct to new page index.
+		 * @param newIndex
+		 */
+		function getNavDirection( newIndex ) {
+			if ( typeof newIndex !== 'undefined' ) {
+				updatePageIndex( newIndex );
+			}
+		}
+
+		// Unused? Get current page index from the viewer
+		function getCurrentPageIndex() {
+			return OSDViewer.value.currentPage();
+		}
+
+		const showDrawingTool = ref( true );
+		if ( props.isViewerMode ) {
+			showDrawingTool.value = false;
+		}
+
+		const rotation = ref( 0 );
+		function setRotation( newRotation ) {
+			rotation.value = newRotation;
+			OSDViewer.value.viewport.setRotation( newRotation );
+		}
+
+		const fullScreen = ref( false );
+		/**
+		 * Launch full-screen mode.
+		 * We are not using OSDViewer.value.setFullScreen( n )
+		 * since it is restricted to the viewer.
+		 * @param {bool} n new value
+		 */
+		function setFullScreen( n ) {
+			fullScreen.value = n;
+			const osdViewerEl = document.getElementById( props.id );
+			const container = document.getElementById( props.containerId );
+			if ( n ) {
 				container.requestFullscreen();
 				osdViewerEl.style.height = "100vh";
 			} else {
@@ -157,56 +210,27 @@ module.exports = defineComponent( {
 					document.exitFullscreen();
 				}
 			}
-		},
-		zoomIn() {
-			const currentZoom = this.OSDViewer.viewport.getZoom();
-			this.OSDViewer.viewport.zoomTo( currentZoom * 1.5 );
-		},
-		zoomOut() {
-			const currentZoom = this.OSDViewer.viewport.getZoom();
-			this.OSDViewer.viewport.zoomTo( currentZoom / 1.5 );
-		},
-		setFilters(v) {
-			var canv = this.OSDViewer.canvas.getElementsByTagName("canvas");
+		}
+
+		/**
+		 * @param {object} v
+		 * @param {string} v.brightness
+		 * @param {string} v.contrast
+		 * @param {string} v.saturation
+		 */
+		function setFilters( v ) {
+			let canv = OSDViewer.value.canvas.getElementsByTagName( "canvas" );
 			canv[0].style.filter = `brightness(${v.brightness}%) contrast(${v.contrast}%) saturate(${v.saturation}%)`;
 		}
-	},
-	// OSDViewerTools: emitAnnotationToggle
-	emits: ["emitAnnotationToggle"],
-	watch: {
-		currentCanvas(n,o) {
-			this.debugLog( "OSDViewer currentCanvas changed to ", n );
-		},
-		pageIndex(n,o) {
-			this.updatePageIndex(n);
-		},
-		options(n,o) {
-			if ( n !== o ) {
-				// console.log( "init again...");
-				this.initOSDViewer( this.options );
-			}
-		}
-	},
-	mounted() {
-		if ( this.tileSources.length !== 0 ) {
-			this.initOSDViewer( this.options );
-		}
-	},
-	updated() {
-		//console.log( "OSDViewer has been updated." );
-	},
-	setup( props ) {
-		const currentCanvas = ref( {} );
-		currentCanvas.value = computed( function() {
-			return store.getters.getCurrentCanvas;
-		});
-		const pageIndex = computed( function() {
-			return store.getters.getCurrentCanvas.index ?? 0;
-		});
 
-		const showDrawingTool = ref( true );
-		if ( props.isViewerMode ) {
-			showDrawingTool.value = false;
+		// Unused?
+		function zoomIn() {
+			const currentZoom = OSDViewer.value.viewport.getZoom();
+			OSDViewer.value.viewport.zoomTo( currentZoom * 1.5 );
+		}
+		function zoomOut() {
+			const currentZoom = OSDViewer.value.viewport.getZoom();
+			OSDViewer.value.viewport.zoomTo( currentZoom / 1.5 );
 		}
 
 		// Dev only
@@ -215,10 +239,22 @@ module.exports = defineComponent( {
 		}
 
 		return {
-			currentCanvas,
-			pageIndex,
+			toolbarId,
+			length,
+			OSDViewer,
+			currentCanvasIndex,
 			showDrawingTool,
-			debugLog
+			rotation,
+			setRotation,
+			fullScreen,
+			setFullScreen,
+			setFilters,
+			debugLog,
+
+			initOSDViewer,
+			updatePageIndex,
+			updateCanvasIndexInUrl,
+			getNavDirection
 		}
 	}
 

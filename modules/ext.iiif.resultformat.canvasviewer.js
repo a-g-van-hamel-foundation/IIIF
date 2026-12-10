@@ -1,17 +1,16 @@
 "use strict";
 
 ( function () {
-	// Require Vue.js v3
-	const Vue = require("vue");
-	const Vuex = require("vuex");	
+	const Vue = require( "vue" );
+	const Pinia = require( "pinia" );
 
 	function htmldecode(str) {
-		var txt = document.createElement("textarea");
+		var txt = document.createElement( "textarea" );
 		txt.innerHTML = str;
 		return txt.value;
 	}
 
-	function fetchDataAndMountApp(Vue, Vuex, App, item, configProps) {
+	function fetchDataAndMountApp( Vue, App, item, configProps ) {
 		const manifestObj = JSON.parse( htmldecode(item.dataset.manifestJson) );
 		const canvasItems = JSON.parse( htmldecode(item.dataset.canvasitems) );
 		const tileSourcesFromManifest = JSON.parse( htmldecode(item.dataset.tilesources ) );
@@ -34,20 +33,10 @@
 			initialAnnotationPages,
 			summary
 		} );
-		createdApp.use( Vuex );
+		const pinia = Pinia.createPinia();
+		createdApp.use( pinia );
 		createdApp.mount( item );
 	}
-
-	/* OLD METHOD
-	const iiifAnnotationDataWidgets = document.querySelectorAll(".iiif-canvas-viewer");
-	iiifAnnotationDataWidgets.forEach( function(item) {
-		var App = require( "ext.iiif.annotator.components" ).AnnotatorInterface;
-		if (typeof App !== "undefined") {
-			const configProps = item.dataset;
-			fetchDataAndMountApp( Vue, Vuex, App, item, configProps );
-		}
-	});
-	*/
 
 	var App = require( "ext.iiif.annotator.components" ).AnnotatorInterface;
 
@@ -62,7 +51,7 @@
 			const configProps = item.dataset;
 			 if ( !item.dataset.vueMounted ) {
 				item.dataset.vueMounted = "1";
-				fetchDataAndMountApp( Vue, Vuex, App, item, configProps );
+				fetchDataAndMountApp( Vue, App, item, configProps );
 			 }
 		});
 	});

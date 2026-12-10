@@ -84,9 +84,7 @@
 			],
 			"dependencies": [
 				"ext.iiif.annotator.components",
-				"ext.iiif.annotator.store",
 				"vue",
-				"vuex",
 				"pinia",
 				"mediawiki.api",
 				"mediawiki.ForeignApi",
@@ -135,9 +133,7 @@
 			],
 			"dependencies": [
 				"ext.iiif.annotator.components",
-				"ext.iiif.annotator.store",
 				"vue",
-				"vuex",
 				"mediawiki.api",
 				"mediawiki.ForeignApi",
 				"mediawiki.user"
@@ -157,6 +153,7 @@
 		"ext.iiif.annotator.components": {
 			"packageFiles": [
 				"components/index.js",
+				"stores/manifest.js",
 				"stores/veFields.js",
 				"components/composable.useVEField.js",
 				"components/AnnotatorInterface.vue",
@@ -220,12 +217,6 @@
 				"CdxToggleButton"
 			]
 		},
-		"ext.iiif.annotator.store": {
-			"packageFiles": [
-				"store/index.js"
-			],
-			"dependencies": ["vue", "vuex"]
-		},
 		"ext.iiif.lib.annotorious.osd": {
 			"packageFiles": ["lib-annotorious/annotorious-openseadragon-es5.js"],
 			"styles": ["lib-annotorious/annotorious-openseadragon.css"],
@@ -282,7 +273,7 @@
 		"ext.iiif.draggable": {
 			"es6": true,
 			"packageFiles": ["ext.iiif.draggable.js"],
-			"dependencies": ["ext.iiif.draggable.components", "vue", "vuex"]
+			"dependencies": ["ext.iiif.draggable.components", "vue" ]
 		},
 		"ext.iiif.draggable.components": {
 			"packageFiles": [

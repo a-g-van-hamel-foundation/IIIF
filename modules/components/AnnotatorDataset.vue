@@ -56,8 +56,7 @@
 
 <script>
 const { defineComponent, ref, watch, computed } = require("vue");
-const store = require("ext.iiif.annotator.store");
-const { CdxButton, CdxIcon } = require("@wikimedia/codex");
+const { CdxButton, CdxIcon } = require( "@wikimedia/codex" );
 const AnnotatorDataSelect = require("./AnnotatorDataSelect.vue");
 const AnnotatorDataLookup = require("./AnnotatorDataLookup.vue");
 
@@ -79,13 +78,9 @@ module.exports = defineComponent( {
 	},
 	methods: {},
 	watch: {
-		currentCanvas: function(n,o) {
-			this.canvasId = n.canvasId;
-		},
 		currentAnnotation: function(n,o) {
 			if ( n !== null && typeof n !== 'undefined' ) {
 				this.debugLog( "currentAnnotation", n );
-				this.currentId = n.id;
 				this.uniqueid = Math.floor(Math.random() * 1000000 );
 				if( this.presentationMethod === "profile" ) {
 					this.defaults = this.fetchDataAsFormDefaults(n);
@@ -97,10 +92,7 @@ module.exports = defineComponent( {
 	},
 	setup(props, { emit } ) {
 		var uniqueid = ref( Math.floor(Math.random() * 1000000 ) );
-		const currentCanvas = ref( computed( () => store.getters.getCurrentCanvas ) );
-		const canvasId = ref( "" );
-		// annotation id
-		const currentId = ref( "" );
+
 		const annotation = ref(
 			computed( () => props.currentAnnotation )
 		);
@@ -149,9 +141,6 @@ module.exports = defineComponent( {
 
 		return {
 			uniqueid,
-			currentCanvas,
-			canvasId,
-			currentId,
 			annotation,
 			defaults,
 			fetchDataAsFormDefaults,

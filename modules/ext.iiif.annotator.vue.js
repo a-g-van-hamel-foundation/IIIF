@@ -3,11 +3,10 @@
 ( function () {
 	// Require Vue.js v3
 	const Vue = require("vue");
-	const Vuex = require("vuex");
 	const Pinia = require("pinia");
 	const isAnon = mw.user.isAnon();
 
-	function fetchManifestDataAndMountApp( Vue, Vuex, App, item, configProps ) {
+	function fetchManifestDataAndMountApp( Vue, App, item, configProps ) {
 		const actionApiBaseUrl = mw.config.get("wgServer") + (mw.config.get("wgScriptPath") || "") + "/api.php";
 		const actionApi = new mw.ForeignApi( actionApiBaseUrl, { anonymous: isAnon } );
 		const manifest = ( typeof configProps.manifest !== "undefined" ) ? configProps.manifest : null;
@@ -65,7 +64,6 @@
 				initialAnnotationPages,
 				summary
 			} );
-			createdApp.use( Vuex );
 			const pinia = Pinia.createPinia();
 			createdApp.use( pinia );
 			createdApp.mount( item );
@@ -84,8 +82,7 @@
 		var App = require( "ext.iiif.annotator.components" ).AnnotatorInterface;
 		if (typeof App !== "undefined") {
 			const configProps = item.dataset;
-			//const store = Vuex.createStore( ... );
-			fetchManifestDataAndMountApp( Vue, Vuex, App, item, configProps );
+			fetchManifestDataAndMountApp( Vue, App, item, configProps );
 		}
 	});
 

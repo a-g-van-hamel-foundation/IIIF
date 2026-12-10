@@ -53,7 +53,6 @@
 
 <script>
 const { defineComponent, ref, watch, computed } = require( "vue" );
-const store = require( "ext.iiif.annotator.store" ); // main store
 const useVEFieldsStore = require( "../stores/veFields.js" );
 const { CdxTextArea, CdxTextInput, CdxButton, CdxIcon } = require( "@wikimedia/codex" );
 const { cdxIconCheck, cdxIconClose, cdxIconEllipsis } = require( "./icons.json" );
@@ -80,10 +79,6 @@ module.exports = defineComponent( {
 		customOptions: { type: "Object", default: {} }
 	},
 	watch: {
-		currentCanvas: function(n,o) {
-			this.debugLog("currentCanvas changed on watch",n);
-			this.canvasId = n.canvasId;
-		},
 		currentAnnotation: function(n,o) {
 			this.debugLog( "currentAnnotation changed on watch", n );
 			if ( n !== null && typeof n !== 'undefined' ) {
@@ -112,9 +107,6 @@ module.exports = defineComponent( {
 		const annoform = ref( null );
 		const annofieldset = ref( null );
 		const formData = ref( Object );
-
-		const currentCanvas = ref( computed( () => store.getters.getCurrentCanvas ) );
-		const canvasId = ref( "" );
 
 		// annotation id
 		const currentId = ref( "" );
@@ -228,7 +220,6 @@ module.exports = defineComponent( {
 			formData,
 			defaults,
 			currentId,
-			canvasId,
 			annotation,
 			//newAnnotation,
 

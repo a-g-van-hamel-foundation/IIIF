@@ -51,7 +51,6 @@
 <script>
 // https://github.com/SortableJS/vue.draggable.next
 const { defineComponent, defineExpose, computed, ref } = require("vue");
-// const store = require("ext.iiif.annotator.store");
 const VueDraggable = require("ext.iiif.lib.draggable");
 // const { CdxButton, CdxIcon } = require( "@wikimedia/codex" );
 

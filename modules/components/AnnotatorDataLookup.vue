@@ -10,7 +10,6 @@
 
 <script>
 const { defineComponent, ref, watch, computed } = require( "vue" );
-//const store = require("ext.iiif.annotator.store");
 
 module.exports = defineComponent({
 	name: "AnnotatorDataLookup",

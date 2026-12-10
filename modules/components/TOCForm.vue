@@ -92,7 +92,6 @@
 
 <script>
 const { defineComponent, ref, reactive, watch, computed, defineModel, toRaw } = require( "vue" );
-//const store = require("ext.iiif.annotator.store");
 const { CdxTextArea, CdxTextInput, CdxButton, CdxIcon } = require( '@wikimedia/codex' );
 //const { cdxIconCheck, cdxIconClose, cdxIconEllipsis } = require( "./icons.json" );
 const DynamicFormField = require( "./DynamicFormField.vue" );

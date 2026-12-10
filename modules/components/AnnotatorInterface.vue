@@ -50,7 +50,7 @@
 							class="annotation-form-container"
 							:is-enabled="isFormEnabled"
 							:current-annotation="currentAnnotation"
-							:current-canvas="currentCanvas"
+							:current-canvas="currentCanvasItem"
 							@emit-updated-annotation="updateAnnotation"
 							:profile-schema="formProfileSchema"
 							:show-icon="iconStatus"
@@ -61,7 +61,7 @@
 						<annotator-dataset
 							ref="annotatordataset"
 							:current-annotation="currentAnnotation"
-							:current-canvas="currentCanvas"
+							:current-canvas="currentCanvasItem"
 							:presentation-method="presentationMethod"
 							:profile-schema="formProfileSchema"
 						>testing viewer mode</annotator-dataset>
@@ -95,7 +95,8 @@
 
 <script>
 const { defineComponent, computed, ref, watch, onMounted, markRaw } = require("vue");
-const store = require("ext.iiif.annotator.store");
+const useManifestStore = require( "../stores/manifest.js" );
+const { storeToRefs } = require( "pinia" );
 const OSDViewerModule = require( "./OSDViewer.vue" );
 const AnnotoriousOSD = require( "ext.iiif.lib.annotorious.osd" );
 const { W3CImageFormat } = require( "ext.iiif.lib.annotorious.osd" );
@@ -143,7 +144,7 @@ module.exports = defineComponent( {
 		},
 		summary: { type: String, default: "" }
 	},
-	setup(props, context) {
+	setup( props, context ) {
 		// context.emit, context.expose
 
 		/**
@@ -169,22 +170,27 @@ module.exports = defineComponent( {
 		});
 
 		// OSD Viewer navigation / canvases
+		const initialPageIndex = getPageIndexFromUrl();
 		function getPageIndexFromUrl() {
 			const urlParams = new URLSearchParams(window.location.search);
 			const defaultIndex = props.configProps.canvasIndex ?? "0";
 			const index = parseInt( urlParams.get("cdx") ?? defaultIndex );
 			return index;
 		}
-		const initialPageIndex = getPageIndexFromUrl();
-		store.commit("updateCurrentCanvas", props.canvasItems[initialPageIndex] );
-		const currentCanvas = computed( () => {
-			return store.getters.getCurrentCanvas ?? null;
-		});
-		function setCanvasFromPageIndex(idx) {
+
+		const manifestStore = useManifestStore();
+		manifestStore.setCanvasItems( props.canvasItems );
+		manifestStore.updateCurrentCanvas( initialPageIndex, props.canvasItems[initialPageIndex] );
+		const { currentCanvasItem } = storeToRefs( manifestStore );
+
+		/**
+		 * @param {int|string} idx
+		 */
+		function setCanvasFromPageIndex( idx ) {
 			if (typeof idx === "string" ) {
 				idx = parseInt(idx);
 			}
-			store.commit("updateCurrentCanvas", props.canvasItems[idx]);
+			manifestStore.updateCurrentCanvas( idx, props.canvasItems[idx] );
 		}
 
 		// OSD Viewer navigation/TOC
@@ -239,11 +245,12 @@ module.exports = defineComponent( {
 
 		function initOSDAnnotator() {
 			// W3CImageFormat adapter
-			if ( typeof currentCanvas.value.url !== "undefined" ) {
-				debugLog( "Attempting to use W3CImageFormat with", currentCanvas.value.url );
-				OSDAnnotatorOptions.value.adapter = AnnotoriousOSD.W3CImageFormat( currentCanvas.value.url );
+			// @@@
+			if ( typeof currentCanvasItem.value.url !== "undefined" ) {
+				debugLog( "Attempting to use W3CImageFormat with", currentCanvasItem.value.url );
+				OSDAnnotatorOptions.value.adapter = AnnotoriousOSD.W3CImageFormat( currentCanvasItem.value.url );
 			} else {
-				console.error( "Something went wrong. The current canvas URL (currentCanvas.value.url) is undefined");
+				console.error( "Something went wrong. The current canvas URL (currentCanvasItem.value.url) is undefined");
 			}
 			// Why markRaw? Same as OSDViewer above:
 			// opaque Annotorious instance
@@ -464,7 +471,7 @@ module.exports = defineComponent( {
 			OSDAnnotator.value.on("createAnnotation", function(annotation) {
 				// printArea = JSON.stringify( annotation );
 				currentAnnotation.value = annotation ?? null;
-				debugLog('currentCanvas', currentCanvas.value);
+				debugLog('currentCanvasItem', currentCanvasItem.value);
 				let newAnnotation = JSON.parse(JSON.stringify(annotation));
 
 		  		debugLog("Created annotation (createAnnotation fired)", newAnnotation);
@@ -617,8 +624,8 @@ module.exports = defineComponent( {
 		const isResizableEnabled = ref( true );
 
 		// Watchers
-		watch( currentCanvas, function(n, o) {
-			showForm(false);
+		watch( currentCanvasItem, function(n, o) {
+			showForm( false );
 		});
 
 		watch( currentAnnotation, function(n, o) {
@@ -649,7 +656,7 @@ module.exports = defineComponent( {
 			id,
 			containerId,
 			osdViewerEl,
-			currentCanvas,
+			currentCanvasItem,
 			// initialPageIndex,
 			setCanvasFromPageIndex,
 			getOSDViewerFromChild,
