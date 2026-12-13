@@ -403,6 +403,26 @@
 			"messages": [
 				"iiif-field-new-tag-text"
 			]
+		},
+		"ext.iiif.mirador.core": {
+			"packageFiles": [
+				"ext.iiif.mirador.js"
+			],
+			"styles": [],
+			"dependencies": [
+				"ext.iiif.mirador.lib",
+				"ext.iiif.localstorage"
+			]
+		},
+		"ext.iiif.mirador.lib": {
+			"packageFiles": [
+				"lib/mirador/mirador-bundle.js"
+			],
+			"styles": [
+				"lib/mirador/mirador-annotator-ql.css"
+			]
+		},
+		"ext.iiif.localstorage": {
 		}
 	},
 	"APIModules": {

@@ -18,6 +18,7 @@ use ALRow;
 use IIIF\ParserFunctions\IIIFGetCanvases;
 use IIIF\ParserFunctions\IIIFAnnotator;
 use IIIF\ParserFunctions\IIIFAnnotatorData;
+use IIIF\ParserFunctions\IIIFMirador;
 use IIIF\ParserFunctions\IIIFTify;
 use IIIF\ParserFunctions\IIIFTOC;
 use IIIF\ParserFunctions\IIIFManifestFromSMWQuery;
@@ -95,6 +96,15 @@ class IIIFHooks implements
 			function( Parser $parser, PPFrame $frame, array $args ) {
 				$pf = new IIIFResizableWindows();
 				return $pf->run( $parser, $frame, $args );
+			},
+			$flags
+		);
+
+		$parser->setFunctionHook(
+			"iiif-mirador",
+			function( Parser $parser, PPFrame $frame, array $args ) {
+				$pf = new IIIFMirador();
+				return $pf->runMiradorPF( $parser, $frame, $args );
 			},
 			$flags
 		);
