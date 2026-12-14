@@ -408,21 +408,39 @@
 			"packageFiles": [
 				"ext.iiif.mirador.js"
 			],
-			"styles": [],
+			"styles": [
+				"ext.iiif.mirador.less"
+			],
 			"dependencies": [
 				"ext.iiif.mirador.lib",
-				"ext.iiif.localstorage"
-			]
+				"ext.iiif.localstorage",
+				"ext.iiif.mirador.annotations",
+				"vue",
+				"mediawiki.api",
+				"mediawiki.user"
+			],
+			"targets": [ "desktop", "mobile" ]
 		},
 		"ext.iiif.mirador.lib": {
-			"packageFiles": [
+			"packageFiles": [				
 				"lib/mirador/mirador-bundle.js"
 			],
 			"styles": [
 				"lib/mirador/mirador-annotator-ql.css"
 			]
 		},
+		"ext.iiif.mirador.annotations": {
+			"scripts": [
+				"ext.iiif.mirador.annotations.js"
+			],
+			"dependencies": [
+				"ext.iiif.localstorage"
+			]
+		},
 		"ext.iiif.localstorage": {
+			"scripts": [
+				"ext.iiif.localstorage.js"
+			]
 		}
 	},
 	"APIModules": {

@@ -1,0 +1,64 @@
+/* Mirador viewer */
+
+.iiif-mirador-instance {
+	height: 75vh;
+	position: relative;
+	width: 100%;
+	z-index: 0;
+	h2 {
+		text-transform: none;
+		margin-top: 0;
+	}
+	h4, h5 {
+		color: inherit;
+	}
+	a:visited {
+		color: #1967d2;
+	}
+}
+
+#codecs-mirador-frame .iiif-mirador-instance {
+	height: ~"calc(100vh - 64px)";
+}
+
+/* Special page info */
+
+.mirador-specialpage-header .mirador-item {
+	margin-bottom: 1em;
+	display: flex;
+	width: 100%;
+	@media (max-width: 670px) {
+		flex-wrap:wrap;
+	}
+	.label {
+		font-weight:bold;
+		display: block;
+		min-width: 10rem;
+		text-align: left;
+		font-size:1rem;
+		padding:0 .2rem 0 0;
+		line-height: inherit;
+	}
+	.description {
+		display: block;
+		width: 100%;
+		text-align: left;
+		font-size:1rem;
+		line-height: inherit;
+	}
+}
+
+.mirador-specialpage-result {
+	width: 100%;
+	.title-link {
+		display:block;
+	}
+	.details {
+		font-size: smaller;
+		display:flex;
+		font-style:italic;
+		& > * {
+		margin-right:.4rem;
+		}
+	}
+}
