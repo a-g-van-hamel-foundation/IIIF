@@ -15,14 +15,14 @@ use ALTree;
 use ALSection;
 use ALItem;
 use ALRow;
-use IIIF\ParserFunctions\IIIFGetCanvases;
 use IIIF\ParserFunctions\IIIFAnnotator;
 use IIIF\ParserFunctions\IIIFAnnotatorData;
+use IIIF\ParserFunctions\IIIFGetCanvases;
+use IIIF\ParserFunctions\IIIFManifestFromSMWQuery;
 use IIIF\ParserFunctions\IIIFMirador;
+use IIIF\ParserFunctions\IIIFResizableWindows;
 use IIIF\ParserFunctions\IIIFTify;
 use IIIF\ParserFunctions\IIIFTOC;
-use IIIF\ParserFunctions\IIIFManifestFromSMWQuery;
-use IIIF\ParserFunctions\IIIFResizableWindows;
 
 class IIIFHooks implements
 	ParserFirstCallInitHook,
@@ -44,14 +44,6 @@ class IIIFHooks implements
 		$flags = Parser::SFH_OBJECT_ARGS;
 
 		$parser->setFunctionHook(
-			"iiif-get-canvases",
-			function( Parser $parser, PPFrame $frame, array $args ) {
-				$pf = new IIIFGetCanvases;
-				return $pf->runGetCanvasDataForTemplate( $parser, $frame, $args );
-			},
-			$flags
-		);
-		$parser->setFunctionHook(
 			"iiif-annotator",
 			function( Parser $parser, PPFrame $frame, array $args ) {
 				$pf = new IIIFAnnotator;
@@ -68,10 +60,10 @@ class IIIFHooks implements
 			$flags
 		);
 		$parser->setFunctionHook(
-			"iiif-tify",
+			"iiif-get-canvases",
 			function( Parser $parser, PPFrame $frame, array $args ) {
-				$pf = new IIIFTify;
-				return $pf->run( $parser, $frame, $args );
+				$pf = new IIIFGetCanvases;
+				return $pf->runGetCanvasDataForTemplate( $parser, $frame, $args );
 			},
 			$flags
 		);
@@ -84,10 +76,26 @@ class IIIFHooks implements
 			$flags
 		);
 		$parser->setFunctionHook(
-			"iiif-toc",
+			"iiif-mirador",
 			function( Parser $parser, PPFrame $frame, array $args ) {
-				$pf = new IIIFTOC;
-				return $pf->run( $parser, $frame, $args );
+				$pf = new IIIFMirador();
+				return $pf->runMiradorPF( $parser, $frame, $args );
+			},
+			$flags
+		);
+		$parser->setFunctionHook(
+			"iiif-mirador-annot",
+			function( Parser $parser, PPFrame $frame, array $args ) {
+				$pf = new IIIFMirador();
+				return $pf->runAnnot( $parser, $frame, $args );
+			},
+			$flags
+		);
+		$parser->setFunctionHook(
+			"iiif-mirador-change-canvas",
+			function( Parser $parser, PPFrame $frame, array $args ) {
+				$pf = new IIIFMirador();
+				return $pf->runChangeCanvas( $parser, $frame, $args );
 			},
 			$flags
 		);
@@ -99,12 +107,19 @@ class IIIFHooks implements
 			},
 			$flags
 		);
-
 		$parser->setFunctionHook(
-			"iiif-mirador",
+			"iiif-tify",
 			function( Parser $parser, PPFrame $frame, array $args ) {
-				$pf = new IIIFMirador();
-				return $pf->runMiradorPF( $parser, $frame, $args );
+				$pf = new IIIFTify;
+				return $pf->run( $parser, $frame, $args );
+			},
+			$flags
+		);
+		$parser->setFunctionHook(
+			"iiif-toc",
+			function( Parser $parser, PPFrame $frame, array $args ) {
+				$pf = new IIIFTOC;
+				return $pf->run( $parser, $frame, $args );
 			},
 			$flags
 		);

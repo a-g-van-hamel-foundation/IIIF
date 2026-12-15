@@ -1,46 +1,39 @@
 ( function ( mw, $ ) {
 	'use strict';
 
+/**
+ * Utilities for working with TETRAS-IIIF’s annotation editor
+ * relying on local storage and the local storage adapter.
+ * @link https://github.com/TETRAS-IIIF/mirador-annotation-editor
+ * @link https://github.com/TETRAS-IIIF/mirador-annotation-editor/blob/main/demo/src/index.js
+ */
+
 const MiradorAnnotator = {
 
-	setAnnotConfig: function( MiradorLib, MiradorPlugins ) {
-		const MiradorAnnotationPlugin = MiradorLib.default.MiradorAnnotationPlugin;
-		const annotationAdapter = MiradorLib.default.adapter;
-
+	/**
+	 * @param {object} MiradorLib 
+	 * @returns {object}
+	 */
+	createAnnotConfig: function( MiradorLib ) {
+		let userName = mw.user.getName() ?? "Anonymous";
 		const annotConfig = {
-			adapter: MiradorLib.default.adapter,
+			adapter: (canvasId) => new MiradorLib.localStorageAdapter( canvasId, userName ),
+			allowTargetShapesStyling: true,
 			exportLocalStorageAnnotations: true,
-			enabled: true
-		};
-		MiradorPlugins.push( MiradorAnnotationPlugin );
-
-		mw.loader.using( [ 'ext.iiif.localstorage' ], function ( require ) {	
-			const LocalStorageUtil = require( 'ext.iiif.localstorage' );
-			// Should be a dynamic function
-			var canvasIds = [];
-			$.getJSON( iiifManifestUrl, function( data ) {
-				var apiVersion = getApiVersionFromManifest( data );
-				if (apiVersion === 2) {
-					var canvases = data.sequences[0].canvases;
-					canvases.forEach( function (canvas) {
-						canvasIds.push( canvas['@id'] );
-					});
-				} else if (apiVersion === 3) {
-					data.items.forEach( function (canvas) {
-						canvasIds.push( canvas['id'] );
-					});
-				}
-				var annotArr = LocalStorageUtil.initFetchAnnotations( canvasIds );
-			});
-		} );
-		MiradorAnnotator.getAnnotationsFromStorage( iiifManifestUrl, true, false );
+			// quillConfig: ...,
+			commentTemplates: [],
+			debug: false,
+			readonly: false,
+			tagsSuggestions: [],
+		}
+		return annotConfig;
 	},
 
 	/**
 	 * Enable button to print annotations to textarea
 	 * (cf. #mirador-annot)
 	 */
-	setButtonToPrintAnnotations: function( btnId ) {
+	setButtonToPrintAnnotations: function( btnId, manifestUrl ) {
 		//var id = 'storage-annotations-textarea-button';
 		var storAnnotBtn = document.getElementById( btnId );
 		if ( storAnnotBtn !== null ) {
@@ -52,32 +45,31 @@ const MiradorAnnotator = {
 	},
 
 	/**
-	 * Fetches annotations from local storage
-	 * Optionally, clears them
+	 * Fetches annotations from local storage.
+	 * Optionally, clears them.
 	 * @param string iiifManifestUrl 
 	 * @param bool print
 	 * @param bool clearStorage 
 	 */
-	getAnnotationsFromStorage: function( iiifManifestUrl, print = true, clearStorage = false,  ) {
+	getAnnotationsFromStorage: function( iiifManifestUrl, print = true, clearStorage = false ) {
 		mw.loader.using( [ 'ext.iiif.localstorage' ], function ( require ) {	
 			const LocalStorageUtil = require( 'ext.iiif.localstorage' );
 			// Should be a dynamic function
-	
+
 			var canvasIds = [];
 			$.getJSON( iiifManifestUrl, function( data ) {
-				var apiVersion = getApiVersionFromManifest( data );
-				if (apiVersion === 2) {
+				var apiVersion = MiradorAnnotator.getApiVersionFromManifest( data );
+				if ( apiVersion === 2 ) {
 					var canvases = data.sequences[0].canvases;
 					canvases.forEach( function (canvas) {
 						canvasIds.push( canvas['@id'] );
 					});
-				} else if (apiVersion === 3) {
+				} else if ( apiVersion === 3 ) {
 					data.items.forEach( function (canvas) {
 						canvasIds.push( canvas['id'] );
 					});
 				}
 				var annotArr = LocalStorageUtil.initFetchAnnotations( canvasIds );
-				//console.log( annotArr );
 
 				// Options: print, clearStorage
 
@@ -90,8 +82,6 @@ const MiradorAnnotator = {
 				}
 
 				if ( clearStorage == true ) {
-					//console.log( annotArr );
-					//console.log( typeof( annotArr ) );
 					var annotKeys = LocalStorageUtil.getAnnotationKeysFromLocalStorage( canvasIds );
 					annotKeys.forEach( function( id ) {
 						//var itemId = "localStorage://?canvasId=" + id;
@@ -146,6 +136,20 @@ const MiradorAnnotator = {
 			});
 		} else {
 			// console.log( "Button not found..." );
+		}
+	},
+
+	/**
+	 * @param {object} manifest 
+	 * @returns {int}
+	 */
+	getApiVersionFromManifest: function( manifest ) {
+		if ( manifest['@context'] == 'http://iiif.io/api/presentation/3/context.json' ) {
+			return 3;
+		} else if ( manifest['@context'] == 'http://iiif.io/api/presentation/2/context.json' ) {
+			return 2;
+		} else {
+			return 1;
 		}
 	}
 

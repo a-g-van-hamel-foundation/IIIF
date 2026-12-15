@@ -5,12 +5,12 @@
 	const defaultManifest = "";
 	const MiradorPlugins = {};
 	const MiradorLib = require( "ext.iiif.mirador.lib" );
+	// lib contains: mount, unmount, actions, selectors, localStorageAdapter( canvasId, user ), available
 	const MiradorAnnotator = require( "ext.iiif.mirador.annotations" );
 	const LocalStorageUtil = require( "ext.iiif.localstorage" );
 	//const Vue = require( "vue" );
 	//const isAnon = mw.user.isAnon();
 	//const Pinia = require("pinia");
-	//console.log( "I am ext.iiif.mirador.js. Nothing to see here just yet." );
 
 	const miradorElements = document.querySelectorAll( ".iiif-mirador-instance" );
 	miradorElements.forEach( function( el, index ) {
@@ -19,9 +19,6 @@
 	});
 
 	function initMirador( el, dataset, index, App ) {
-		//const MiradorLib = require( "ext.iiif.mirador.lib" );
-		// console.log( "MiradorLib", MiradorLib );
-		// store.dispatch( actions.focusWindow( 'window-1' ) );
 
 		let instanceId = null;
 		if ( el.id !== null && el.id !== "" ) {
@@ -32,22 +29,15 @@
 			el.id = instanceId;
 		}
 
-		console.log( "instanceId", instanceId );
-		//console.log( getDataFromUrl() );
-		//console.log( "dataset", dataset );
-
 		// Manifest/canvas data
 		const valueSep = dataset.valuesep ?? "^^";
-		const manifestFromSource = dataset.manifestUrl ?? defaultManifest;
+		const manifestIdFromSource = dataset.manifestUrl ?? defaultManifest;
 		const canvasIdFromSource = dataset.canvasid ?? null;
-		console.log( "canvasIdFromSource", canvasIdFromSource );
 
-		// todo - new parameter
 		const allowUrlParams = ( dataset.allowUrlParams ?? "true" ) === "true";
 		let manifestArr = [];
 		let canvasId = [];
-		[ manifestArr, canvasId ] = getManifestRefs( manifestFromSource, canvasIdFromSource, allowUrlParams, valueSep );
-		console.log( "canvasId", canvasId );
+		[ manifestArr, canvasId ] = getManifestRefs( manifestIdFromSource, canvasIdFromSource, allowUrlParams, valueSep );
 
 		// Standard Mirador options
 		const selectedTheme = dataset.theme;
@@ -76,8 +66,7 @@
 
 		let annotConfig = {};
 		if ( pluginOptions.annotationsEnabled == true ) {
-			/* Optionally, add annotations plugin - todo not ready yet */
-			// annotConfig = MiradorAnnotator.setAnnotConfig();
+			annotConfig = MiradorAnnotator.createAnnotConfig( MiradorLib );
 		}
 
 		const currentUrl = 'https:' + mw.config.get( 'wgServer' ) + mw.config.get( 'wgScriptPath' ) + location.pathname + "?";
@@ -108,14 +97,15 @@
 					{ key: 'scroll', behaviors: ['continuous'] },
 					{ key: 'gallery' }
 				],
+				// plugin options
 				imageToolsEnabled: pluginOptions.imageToolsEnabled,
 				imageToolsOpen: pluginOptions.imageToolsOpen,
 				canvasLink: {
 					active: true,
 					enabled: pluginOptions.canvasLinkEnabled,
 					singleCanvasOnly: false,
-					getCanvasLink: ( { manifestId, canvases } ) => {
-						const canvasIds = canvases.map(
+					getCanvasLink: ( { manifestId, visibleCanvases } ) => {
+						const canvasIds = visibleCanvases.map(
 							(canvas) => canvas.id
 						);
 						//const canvasIndices = canvases.map(
@@ -146,8 +136,9 @@
 			catalog: catalogObjArr,
 			requests: {
 				postprocessors: [
-					// todo !
-					//filterManifestItems( targetEl, url, action )
+					( url, responseAction ) => {
+						filterManifestItems( el, url, responseAction, valueSep )
+					},
 				]
 			},
 			annotation: annotConfig
@@ -179,27 +170,20 @@
 			pluginOptions.plugins
 		);
 
-		//window.MiradorInstance = MiradorInstance;
-
-		// Post interaction methods here...
-
-		//console.log( "typeof", typeof(MiradorInstance) );
-		const store = MiradorInstance.store;
-		console.log( 'store', store );		
-		// todo : manifestFromSource?
 		if ( typeof MiradorInstance !== 'undefined' ) {
-			initAll( MiradorInstance, 'mirador-window-1', manifestFromSource );
+			initPostMount( MiradorInstance, 'mirador-window-1', manifestIdFromSource );
 		} else {
+			// Probably unnecessary!
 			setTimeout(function() {
-				initAll( MiradorInstance, 'mirador-window-1', manifestFromSource );
+				initPostMount( MiradorInstance, 'mirador-window-1', manifestIdFromSource );
 			}, 1000 );
 		}
 	}
 
-	function initAll( miradorInstance, canvasWindowId, manifestUrl ) {
-		initChangeCanvas( miradorInstance );
-		showCurrentCanvasID( miradorInstance, canvasWindowId );
-		MiradorAnnotator.setButtonToPrintAnnotations( "storage-annotations-textarea-button" );
+	function initPostMount( MiradorInstance, canvasWindowId, manifestUrl ) {
+		initChangeCanvas( MiradorInstance );
+		showCurrentCanvasID( MiradorInstance, canvasWindowId );
+		MiradorAnnotator.setButtonToPrintAnnotations( "storage-annotations-textarea-button", manifestUrl );
 		MiradorAnnotator.setButtonToLoadAnnotationStorage( "add-annotations-to-storage", "" );
 		MiradorAnnotator.setButtonToClearStorage( manifestUrl, "clear-annotations-from-storage" );
 	}
@@ -252,31 +236,37 @@
 	}
 
 	/**
-	 * @todo revise!
-	 * data-labels-only, data-canvasids-only
-	 * @param {*} targetEl 
-	 * @param {*} url 
-	 * @param {*} action 
-	 * @returns 
+	 * Filters canvas items by canvas id or label, or
+	 * multiple ones delimited by `valueSep`. Based on
+	 * data attributes:
+	 * - data-canvasids-only (param restricttocanvasids)
+	 * - data-labels-only (param restricttolabels)
+	 *
+	 * @todo Add index-based version
+	 * @todo Probably retire label-based version
+	 * 
+	 * @param {HTMLElement} el 
+	 * @param {string} url 
+	 * @param {object} action response action object
+	 * @param {string} valueSep
+	 * @returns
 	 */
-	const filterManifestItems = function( targetEl, url, action ) {
+	function filterManifestItems( el, url, action, valueSep ) {
 		if ( action.type !== 'mirador/RECEIVE_MANIFEST' ) {
 			return;
 		}
-		//var targetEl = document.getElementById('miradorframe');
-		if ( targetEl.hasAttribute('data-canvasids-only') ) {
+		if ( el.hasAttribute('data-canvasids-only') ) {
 			var selectBy = 'canvasid';
-			var canvasIdsOnly = targetEl.getAttribute('data-canvasids-only');
+			var canvasIdsOnly = el.getAttribute('data-canvasids-only');
 			if ( canvasIdsOnly.trim() == "" ) {
 				return;
 			}
-			// @todo commas are not great as universal delimiters
 			var canvasidArr = canvasIdsOnly.split( valueSep ).map(function(item) {
 				return item.trim();
 			});
-		} else if ( targetEl.hasAttribute('data-labels-only') ) {
+		} else if ( el.hasAttribute('data-labels-only') ) {
 			var selectBy = 'label';
-			var canvasLabelsOnly = targetEl.getAttribute('data-labels-only');
+			var canvasLabelsOnly = el.getAttribute('data-labels-only');
 			if ( canvasLabelsOnly.trim() == "" ) {
 				return;
 			}
@@ -289,8 +279,8 @@
 		}
 
 		var apiVersion = getApiVersionFromManifest( action["manifestJson"] );
-		if (apiVersion === 2 || apiVersion === 1) {
-			var canvases = action['manifestJson']['sequences'][0]['canvases'];			
+		if ( apiVersion === 2 || apiVersion === 1 ) {
+			var canvases = action['manifestJson']['sequences'][0]['canvases'];
 		} else if (apiVersion === 3) {
 			var canvases = action['manifestJson']['items'];
 		}
@@ -353,13 +343,13 @@
 
 	/**
 	 * 
-	 * @param {*} manifestFromSource 
+	 * @param {*} manifestIdFromSource 
 	 * @param {*} canvasIdFromSource 
 	 * @param {*} allowUrlParams 
 	 * @param {*} valueSep 
-	 * @returns 
+	 * @returns
 	 */
-	function getManifestRefs( manifestFromSource, canvasIdFromSource, allowUrlParams, valueSep ) {
+	function getManifestRefs( manifestIdFromSource, canvasIdFromSource, allowUrlParams, valueSep ) {
 		let iiifManifestUrl = null;
 		let canvasId = null;
 		if ( allowUrlParams ) {
@@ -367,15 +357,14 @@
 			let manifestFromUrl = null;
 			let canvasIdsFromUrl = [];
 			[ manifestFromUrl, canvasIdsFromUrl ] = getDataFromUrl();
-			console.log('canvasIdsFromUrl', canvasIdsFromUrl);
 			iiifManifestUrl = ( manifestFromUrl !== null && manifestFromUrl !== "" )
 				? manifestFromUrl.replaceAll(' ', '_')
-				: manifestFromSource;
+				: manifestIdFromSource;
 			canvasId = ( canvasIdsFromUrl && canvasIdsFromUrl.length )
 				? canvasIdsFromUrl[0]
 				: canvasIdFromSource;
 		} else {
-			iiifManifestUrl = manifestFromSource;
+			iiifManifestUrl = manifestIdFromSource;
 			canvasId = canvasIdFromSource;
 		}
 
@@ -579,7 +568,6 @@
 		var newCanvases = [];
 		var idAttr = ( apiVersion === 3 ) ? 'id' : '@id';
 		canvasIds.map( (canvasid) => canvases.forEach( el => {
-				//console.log( el['label'] );
 				if ( el[idAttr] == canvasid ) {
 					newCanvases.push( el );
 				}
@@ -597,13 +585,26 @@
 	function filterCanvasesByLabel( canvases, labelNames ) {
 		var newCanvases = [];
 		labelNames.map( (label) => canvases.forEach( el => {
-				//console.log( el['label'] );
 				if ( el['label'] == label ) {
 					newCanvases.push( el );
 				}
 			})
 		);
 		return newCanvases;
+	}
+
+	/**
+	 * @param {object} manifest 
+	 * @returns {int}
+	 */
+	function getApiVersionFromManifest( manifest ) {
+		if ( manifest['@context'] == 'http://iiif.io/api/presentation/3/context.json' ) {
+			return 3;
+		} else if ( manifest['@context'] == 'http://iiif.io/api/presentation/2/context.json' ) {
+			return 2;
+		} else {
+			return 1;
+		}
 	}
 
 }() );

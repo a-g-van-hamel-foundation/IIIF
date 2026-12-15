@@ -14,6 +14,48 @@ iiif-parser:
   version: ?
   license: MIT
   authors: Stephen Fraser (stephenwf), IIIF Commons
+mirador:
+  type: single file
+  license: Apache-2.0
+  version: 4.3.0
+  homepage: https://github.com/ProjectMirador/mirador
+  authors: Project Mirador team
+mirador-annotation-editor:
+  type: single file
+  license: Apache-2.0
+  version: 1.5.0
+  homepage: https://github.com/TETRAS-IIIF/mirador-annotation-editor
+  authors: TETRAS-IIIF
+mirador-canvaslink:
+  type: single file
+  license: MIT
+  version: 1.0.5
+  homepage: https://github.com/dbmdz/mirador-canvaslink
+  authors: MDZ Digital Library
+mirador-imagecropper:
+  type: single file
+  license: MIT
+  version: 1.0.4
+  homepage: https://github.com/dbmdz/mirador-imagecropper
+  authors: Matthias Lindinger, MDZ Digital Library
+mirador-image-tools:
+  type: single file
+  license: Apache-2.0
+  version: 1.0.3
+  homepage: https://github.com/ProjectMirador/mirador-image-tools
+  authors: Project Mirador
+mirador-share-plugin:
+  type: single file
+  license: Apache-2.0
+  version: 1.0.2
+  authors: Project Mirador
+  homepage: https://github.com/ProjectMirador/mirador-share-plugin
+mirador-textoverlay:
+  type: single file
+  license: MIT
+  version: 1.1.1
+  authors: Johannes Baiter, Matthias Lindinger, MDZ Digital Library
+  homepage: https://github.com/dbmdz/mirador-textoverlay
 openseadragon:
   homepage: https://openseadragon.github.io/
   authors: OpenSeadragon team

@@ -9,12 +9,6 @@ namespace IIIF\ParserFunctions;
 
 use MediaWiki\Html\Html;
 use IIIF\ParserFunctions\IIIFParserFunctionUtils;
-#use MediaWiki\MediaWikiServices;
-#use MediaWiki\MainConfigNames;
-#use MediaWiki\OutputPage;
-#use MediaWiki\ParserOutput;
-#use MediaWiki\PPFrame;
-#use MediaWiki\Revision\RevisionRecord;
 
 class IIIFMirador {
 
@@ -23,7 +17,7 @@ class IIIFMirador {
 	 * @todo: consider singlecanvasonly
 	 */
 	public function runMiradorPF( $parser, $frame, $params ) {
-		if ( $params == null || gettype( $params ) == 'undefined' ) {
+		if ( gettype( $params ) == 'undefined' || $params == null ) {
 			return false;
 		}
 
@@ -54,12 +48,12 @@ class IIIFMirador {
 			"annotationsenabled" => "false",
 			"shareenabled" => "false",
 			// todo: add shareenabled => "false"
-			// textoverlay?
+			"textoverlayenabled" => "true",
 			"pageurl" => "",
 			// Whether to allow URL params to deterine the manifest and canvas
 			"allowurlparams" => "false"
 		];
-		[ $id, $manifestURL, $canvasID, $catalogUrls, $labelsOnly, $canvasIdsOnly, $theme, $paramWorkspaceType, $paramThumbNavPosition, $windowsDefaultView, $windowsMaximized, $allowWindowClose, $allowWindowFullscreen, $allowTopMenuButton, $mainColor, $highlightAllAnnotations, $hideWindowTitle, $valueSep, $imageToolsEnabled, $imageToolsOpen, $imageCropperEnabled, $canvasLinkEnabled, $annotationsEnabled, $shareEnabled, $basePageUrl, $allowUrlParams ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsAllowed ) );
+		[ $id, $manifestURL, $canvasID, $catalogUrls, $labelsOnly, $canvasIdsOnly, $theme, $paramWorkspaceType, $paramThumbNavPosition, $windowsDefaultView, $windowsMaximized, $allowWindowClose, $allowWindowFullscreen, $allowTopMenuButton, $mainColor, $highlightAllAnnotations, $hideWindowTitle, $valueSep, $imageToolsEnabled, $imageToolsOpen, $imageCropperEnabled, $canvasLinkEnabled, $annotationsEnabled, $shareEnabled, $textoverlayEnabled, $basePageUrl, $allowUrlParams ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsAllowed ) );
 
 		$parser->getOutput()->addModules( [ 'ext.iiif.mirador.core' ] );
 
@@ -86,8 +80,8 @@ class IIIFMirador {
 			"data-imagetools-open" => $imageToolsOpen,
 			"data-imagecropper-enabled" => $imageCropperEnabled,
 			"data-canvaslink-enabled" => $canvasLinkEnabled,
-			"data-textoverlay-enabled" => 'true',
 			"data-share-enabled" => $shareEnabled,
+			"data-textoverlay-enabled" => $textoverlayEnabled,
 			"data-page-url" => $basePageUrl,
 			"data-annotations-enabled" => $annotationsEnabled,
 			"data-valuesep" => $valueSep,
@@ -98,68 +92,49 @@ class IIIFMirador {
 	}
 
 	/**
-	 * 
-	 * {{#mirador-change-canvas:}}
+	 * #iiif-mirador-change-canvas:
 	 * window
 	 * canvas = canvas id, or 'previous' or 'text'
 	 */
-	public function runCanvasBtn ( $parser, $frame, $params ) {
-		$windowid = "mirador-window-1";
-		$class = "btn";
-		$text = $canvasid = $xywh = "";
-		$scroll = 'true';
-		foreach ( $params as $i => $param ) {
-			$paramExpanded = $frame->expand($param);
-			$keyValPair = explode( '=', $paramExpanded, 2 );
-			$paramName = trim( $keyValPair[0] );
-			$value = ( array_key_exists(1, $keyValPair) ) ? trim( $keyValPair[1] ) : "";
-			switch ( $paramName ) {
-				case 'canvas': $canvasid = $value;
-				break;
-				case 'window': $windowid = $value;
-				break;
-				case 'class': $class = $value;
-				break;
-				case 'text': $text = $value;
-				break;
-				case 'scroll': $scroll = $value;
-				break;
-				case 'xywh': $xywh = $value;
-				break;
-			}
+	public function runChangeCanvas( $parser, $frame, $params ) {
+		if ( gettype( $params ) == "undefined" || $params == null ) {
+			return false;
 		}
+
+		$paramsAllowed = [
+			"window" => "mirador-window-1",
+			"canvas" => "",
+			"xywh" => "",
+			"scroll" => "true",
+			"text" => "",
+			"class" => "btn"
+		];
+
+		[ $windowid, $canvasid, $xywh, $scroll, $text, $class ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsAllowed ) );
+
 		$str = "<button class='btn-change-canvas {$class}' data-canvas='{$canvasid}' data-xywh='{$xywh}' data-canvas-window='{$windowid}' data-scroll='{$scroll}'>{$text}</button>";
+
 		return [ $str, 'noparse' => false, 'isHTML' => false ];
 	}
 
 	/**
-	 * {{#mirador-annot:}}
+	 * #mirador-annot:
 	 * Previously separate: {{#mirador-load-annotations-into-storage:pageid= |text= }}
 	 * @todo i18n
 	 */
 	public function runAnnot( $parser, $frame, $params ) {
-		if ( $params == null || $params == 'undefined' ) {
+		if ( gettype( $params ) == "undefined" || $params == null ) {
 			return false;
 		}
-		// Defaults
-		$action = $class = $pageId = $label = null;
-		
-		foreach ( $params as $param ) {
-			$paramExpanded = $frame->expand( $param );
-			$keyValPair = explode( '=', $paramExpanded, 2 );
-			$paramName = trim( $keyValPair[0] );
-			$value = ( array_key_exists(1, $keyValPair) ) ? trim( $keyValPair[1] ) : "";			
-			switch ( $paramName ) {
-				case 'action': $action = $value;
-				break;
-				case 'label': $label = $value;
-				break;
-				case 'pageid': $pageId = $value;
-				break;
-				case 'class': $class = $value;
-				break;
-			}
-		}
+
+		$paramsAllowed = [
+			"action" => null,
+			"label" => null,
+			"pageid" => null,
+			"class" => null
+		];
+
+		[ $action, $label, $pageId, $class ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsAllowed ) );
 
 		if ( $action == "addtostorage" && $pageId !== null ) {
 			// Add annotatiins from page to local storage
@@ -193,8 +168,8 @@ class IIIFMirador {
 		}
 
 		$res = Html::rawElement( "button", $attributes, $label );
-		return [ $res, 'noparse' => false, 'isHTML' => false ];
 
+		return [ $res, 'noparse' => false, 'isHTML' => false ];
 	}
 
 	/**

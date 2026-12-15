@@ -59,7 +59,7 @@ const LocalStorageUtil = {
 	 */
 	getCanvasIds: function ( manifest, version = 2 ) {
 		var canvasIds = [];
-		console.log( "version", version );
+		// console.log( "version", version );
 		$.getJSON( manifest, function( data ) {
 			if ( version == 2 ) {
 				var canvases = data.sequences[0].canvases;

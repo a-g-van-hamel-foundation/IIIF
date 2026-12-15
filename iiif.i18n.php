@@ -12,12 +12,14 @@ $magicWords = [];
 
 $magicWords["en"] = [
 	"iiif" => [ 0, "iiif" ],
-	"iiif-get-canvases" => [ 0, "iiif-get-canvases" ],
 	"iiif-annotator" => [ 0, "iiif-annotator" ],
 	"iiif-annotator-data" => [ 0, "iiif-annotator-data" ],
-	"iiif-tify" => [ 0, "iiif-tify", "tify" ],
-	"iiif-toc" => [ 0, "iiif-toc", "iiif-draggable" ],
-	"iiif-mirador" => [ 0, "iiif-mirador" ],
+	"iiif-get-canvases" => [ 0, "iiif-get-canvases" ],
 	"iiif-manifest-from-smwquery" => [ 0, "iiif-manifest-from-smwquery" ],
-	"iiif-resizable-windows" => [ 0, "iiif-resizable-windows" ]
+	"iiif-mirador" => [ 0, "iiif-mirador" ],
+	"iiif-mirador-annot" => [ 0, "iiif-mirador-annot" ],
+	"iiif-mirador-change-canvas" => [ 0, "iiif-mirador-change-canvas" ],
+	"iiif-resizable-windows" => [ 0, "iiif-resizable-windows" ],
+	"iiif-tify" => [ 0, "iiif-tify", "tify" ],
+	"iiif-toc" => [ 0, "iiif-toc", "iiif-draggable" ]
 ];
