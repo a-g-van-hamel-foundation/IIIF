@@ -31,6 +31,89 @@
 		"pagetitle": "Creating forms for the annotation and TOC tools",
 		"type": "markdown"
 	},
+	"headingViewers": {
+		"menutitle": "Viewers",
+		"type": "subheading"
+	},
+	"pf-iiif-mirador": {
+		"subpage": "pf-iiif-mirador",
+		"file": "src/Special/pf-iiif-mirador.md",
+		"menutitle": "<code>#iiif-mirador</code> (Mirador viewer)",
+		"pagetitle": "Parser function: <code>#iiif-mirador</code>",
+		"type": "markdown"
+	},
+	"pf-iiif-tify": {
+		"subpage": "pf-iiif-tify",
+		"file": "src/Special/pf-iiif-tify.md",
+		"menutitle": "<code>#iiif-tify</code> (TIFY viewer)",
+		"pagetitle": "Parser function: <code>#iiif-tify</code>",
+		"type": "markdown"
+	},
+
+	"headingAnnotationTool": {
+		"menutitle": "Annotation tools",
+		"type": "subheading"
+	},
+	 "iiif-annotator": {
+		"subpage": "iiif-annotator",
+		"file": "src/Special/iiif-annotator.md",
+		"menutitle": "About",
+		"pagetitle": "Annotation tools",
+		"type": "markdown"
+	},
+	"pf-iiif-annotator": {
+		"subpage": "pf-iiif-annotator",
+		"file": "src/Special/pf-iiif-annotator.md",
+		"menutitle": "<code>#iiif-annotator</code>",
+		"pagetitle": "Annotation tool: <code>#iiif-annotator</code>",
+		"type": "markdown"
+	},
+	"pf-iiif-annotator-data": {
+		"subpage": "pf-iiif-annotator-data",
+		"file": "src/Special/pf-iiif-annotator-data.md",
+		"menutitle": "<code>#iiif-annotator-data</code>",
+		"pagetitle": "Annotation tool: <code>#iiif-annotator-data</code>",
+		"type": "markdown"
+	},
+	"iiif-canvas-viewer": {
+		"subpage": "iiif-canvas-viewer",
+		"file": "src/Special/smw-resultformat-canvas-viewer.md",
+		"menutitle": "iiif-canvas-viewer (result format)",
+		"pagetitle": "SMW result format: <code>iiif-canvas-viewer</code>",
+		"type": "markdown"
+	},
+	"iiif-annotation-gallery": {
+		"subpage": "iiif-annotation-gallery",
+		"file": "src/Special/smw-resultformat-annotation-gallery.md",
+		"menutitle": "iiif-annotation-gallery (result format)",
+		"pagetitle": "SMW result format: <code>iiif-annotation-gallery</code>",
+		"type": "markdown"
+	},
+	"headingOther": {
+		"menutitle": "Other",
+		"type": "subheading"
+	},
+	"pf-iiif-get-canvases": {
+		"subpage": "pf-iiif-get-canvases",
+		"file": "src/Special/pf-iiif-get-canvases.md",
+		"menutitle": "<code>#iiif-get-canvases</code>",
+		"pagetitle": "Parser function: <code>#iiif-get-canvases</code>",
+		"type": "markdown"
+	},
+	"pf-iiif-toc": {
+		"subpage": "pf-iiif-toc",
+		"file": "src/Special/pf-iiif-toc.md",
+		"menutitle": "<code>#iiif-toc</code> (TOC creator)",
+		"pagetitle": "Parser function: <code>#iiif-toc</code>",
+		"type": "markdown"
+	},
+	"pf-iiif-manifest-from-smwquery": {
+		"subpage": "pf-iiif-manifest-from-smwquery",
+		"file": "src/Special/pf-iiif-manifest-from-smwquery.md",
+		"menutitle": "<code>#iiif-manifest-from-smwquery</code>",
+		"pagetitle": "Parser function: <code>#iiif-manifest-from-smwquery</code>",
+		"type": "markdown"
+	},
 	"headingAPIUsageGuides": {
 		"menutitle": "API usage guides",
 		"type": "subheading"
@@ -114,77 +197,6 @@
 		"file": "src/Special/api-redirect.md",
 		"menutitle": "Redirect service (Special:IIIFServ)",
 		"pagetitle": "Redirect service",
-		"type": "markdown"
-	},
-	"headingAnnotationTool": {
-		"menutitle": "Annotation tools",
-		"type": "subheading"
-	},
-	 "iiif-annotator": {
-		"subpage": "iiif-annotator",
-		"file": "src/Special/iiif-annotator.md",
-		"menutitle": "About",
-		"pagetitle": "Annotation tools",
-		"type": "markdown"
-	},
-	"pf-iiif-annotator": {
-		"subpage": "pf-iiif-annotator",
-		"file": "src/Special/pf-iiif-annotator.md",
-		"menutitle": "<code>#iiif-annotator</code>",
-		"pagetitle": "Annotation tool: <code>#iiif-annotator</code>",
-		"type": "markdown"
-	},
-	"pf-iiif-annotator-data": {
-		"subpage": "pf-iiif-annotator-data",
-		"file": "src/Special/pf-iiif-annotator-data.md",
-		"menutitle": "<code>#iiif-annotator-data</code>",
-		"pagetitle": "Annotation tool: <code>#iiif-annotator-data</code>",
-		"type": "markdown"
-	},
-	"iiif-canvas-viewer": {
-		"subpage": "iiif-canvas-viewer",
-		"file": "src/Special/smw-resultformat-canvas-viewer.md",
-		"menutitle": "iiif-canvas-viewer (result format)",
-		"pagetitle": "SMW result format: <code>iiif-canvas-viewer</code>",
-		"type": "markdown"
-	},
-	"iiif-annotation-gallery": {
-		"subpage": "iiif-annotation-gallery",
-		"file": "src/Special/smw-resultformat-annotation-gallery.md",
-		"menutitle": "iiif-annotation-gallery (result format)",
-		"pagetitle": "SMW result format: <code>iiif-annotation-gallery</code>",
-		"type": "markdown"
-	},
-	"headingOther": {
-		"menutitle": "Other",
-		"type": "subheading"
-	},
-	"pf-iiif-get-canvases": {
-		"subpage": "pf-iiif-get-canvases",
-		"file": "src/Special/pf-iiif-get-canvases.md",
-		"menutitle": "<code>#iiif-get-canvases</code>",
-		"pagetitle": "Parser function: <code>#iiif-get-canvases</code>",
-		"type": "markdown"
-	},
-	"pf-iiif-tify": {
-		"subpage": "pf-iiif-tify",
-		"file": "src/Special/pf-iiif-tify.md",
-		"menutitle": "<code>#iiif-tify</code> (TIFY viewer)",
-		"pagetitle": "Parser function: <code>#iiif-tify</code>",
-		"type": "markdown"
-	},
-	"pf-iiif-toc": {
-		"subpage": "pf-iiif-toc",
-		"file": "src/Special/pf-iiif-toc.md",
-		"menutitle": "<code>#iiif-toc</code> (TOC creator)",
-		"pagetitle": "Parser function: <code>#iiif-toc</code>",
-		"type": "markdown"
-	},
-	"pf-iiif-manifest-from-smwquery": {
-		"subpage": "pf-iiif-manifest-from-smwquery",
-		"file": "src/Special/pf-iiif-manifest-from-smwquery.md",
-		"menutitle": "<code>#iiif-manifest-from-smwquery</code>",
-		"pagetitle": "Parser function: <code>#iiif-manifest-from-smwquery</code>",
 		"type": "markdown"
 	}
 }
