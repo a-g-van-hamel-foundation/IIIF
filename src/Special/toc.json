@@ -42,6 +42,13 @@
 		"pagetitle": "Parser function: <code>#iiif-mirador</code>",
 		"type": "markdown"
 	},
+	"pf-iiif-mirador-panel": {
+		"subpage": "pf-iiif-mirador-panel",
+		"file": "src/Special/pf-iiif-mirador-panel.md",
+		"menutitle": "<code>#iiif-mirador</code> with panel",
+		"pagetitle": "Parser function: <code>#iiif-mirador</code> with panel option",
+		"type": "markdown"
+	},
 	"pf-iiif-tify": {
 		"subpage": "pf-iiif-tify",
 		"file": "src/Special/pf-iiif-tify.md",

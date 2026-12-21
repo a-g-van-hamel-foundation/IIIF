@@ -2,12 +2,25 @@
 
 namespace IIIF\ParserFunctions;
 
+use MediaWiki\Parser\PPFrame;
+
 class IIIFParserFunctionUtils {
 
-	public static function extractParams( $frame, array $params, $paramsAllowed ) {
+	/**
+	 * @param PPFrame $frame
+	 * @param array $params
+	 * @param array $paramsAllowed
+	 * @param bool $original
+	 * @return array
+	 */
+	public static function extractParams( $frame, array $params, $paramsAllowed, $original = false ) {
 		$incomingParams = [];
 		foreach ( $params as $param ) {
-			$paramExpanded = $frame->expand( $param );
+			if ( $original ) {
+				$paramExpanded = $frame->expand( $param, PPFrame::RECOVER_ORIG );
+			} else {
+				$paramExpanded = $frame->expand( $param );
+			}
 			$keyValPair = explode('=', $paramExpanded, 2);
 			$paramName = trim( $keyValPair[0] );
 			$value = ( array_key_exists( 1, $keyValPair) ) ? trim( $keyValPair[1] ) : "";

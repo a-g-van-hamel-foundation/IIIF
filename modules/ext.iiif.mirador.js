@@ -1,25 +1,38 @@
 "use strict";
 
 ( function() {
-	//const defaultManifest = "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00135902/manifest";
-	const defaultManifest = "";
-	const MiradorPlugins = {};
+	/**
+	 * MiradorLib exposes:
+	 * mount( elementId, config, enabledPlugins ),
+	 * unmount( elementId ), whenManifestLoaded,
+	 * localStorageAdapter( canvasId, user ),
+	 * actions, selectors, available,
+	 * getController( elementId ), which contains:
+	 * whenManifestLoaded( elementId, manifestId ),
+	 * getWindows(), addWindow/removeWindow(), 
+	 * addToCatalog, etc.
+	 */
 	const MiradorLib = require( "ext.iiif.mirador.lib" );
-	// lib contains: mount, unmount, actions, selectors, localStorageAdapter( canvasId, user ), available
+	const MiradorPlugins = {};
 	const MiradorAnnotator = require( "ext.iiif.mirador.annotations" );
 	const LocalStorageUtil = require( "ext.iiif.localstorage" );
-	//const Vue = require( "vue" );
-	//const isAnon = mw.user.isAnon();
-	//const Pinia = require("pinia");
+
+	// For self-documentation:
+	const availableMiradorPlugins = [ "annotationeditor", "canvaslink", "imagecropper", "imagetools", "textoverlay", "share" ];
 
 	const miradorElements = document.querySelectorAll( ".iiif-mirador-instance" );
 	miradorElements.forEach( function( el, index ) {
-		//let App = require( "ext.iiif.mirador.core" ).MiradorStandalone;
 		initMirador( el, el.dataset, index, null );
 	});
 
+	/**
+	 * Initialise Mirador viewer instance
+	 * @param {HTMLElement} el
+	 * @param {DOMStringMap} dataset
+	 * @param {number} index
+	 * @param {object} App
+	 */
 	function initMirador( el, dataset, index, App ) {
-
 		let instanceId = null;
 		if ( el.id !== null && el.id !== "" ) {
 			instanceId = el.id;
@@ -30,6 +43,7 @@
 		}
 
 		// Manifest/canvas data
+		const defaultManifest = "";
 		const valueSep = dataset.valuesep ?? "^^";
 		const manifestIdFromSource = dataset.manifestUrl ?? defaultManifest;
 		const canvasIdFromSource = dataset.canvasid ?? null;
@@ -92,12 +106,12 @@
 				allowTopMenuButton: options.allowTopMenuButton,
 				//defaultSideBarPanel: 'annotations',
 				views: [
-					{ key: 'single', behaviors: ['individuals', 'paged'] },
-					{ key: 'book', behaviors: ['paged'] },
-					{ key: 'scroll', behaviors: ['continuous'] },
-					{ key: 'gallery' }
+					{ key: 'single', behaviors: [ "individuals", "paged" ] },
+					{ key: 'book', behaviors: [ "paged" ] },
+					{ key: "scroll", behaviors: [ "continuous" ] },
+					{ key: "gallery" }
 				],
-				// plugin options
+				// Plugin options
 				imageToolsEnabled: pluginOptions.imageToolsEnabled,
 				imageToolsOpen: pluginOptions.imageToolsOpen,
 				canvasLink: {
@@ -117,22 +131,7 @@
 					}
 				}
 			},
-			windows: 
-				windowsArr,
-				selectedTheme: selectedTheme,
-				theme: {
-					palette: {
-						primary: {
-							main: mainColor,
-						}
-					},
-				},
-				workspace: {
-					type: workspaceType
-				},
-				thumbnailNavigation: {
-					defaultPosition: thumbNavPosition,
-				},
+			windows: windowsArr,
 			catalog: catalogObjArr,
 			requests: {
 				postprocessors: [
@@ -141,34 +140,75 @@
 					},
 				]
 			},
-			annotation: annotConfig
+			annotation: annotConfig,
+			workspace: {
+				type: workspaceType,
+				showZoomControls: options.showzoomcontrols
+			},
+			workspaceControlPanel: {
+				enabled: options.workspacecontrolpanelenabled
+			},
+			thumbnailNavigation: {
+				defaultPosition: thumbNavPosition,
+			},
+			selectedTheme: selectedTheme,
+			theme: {
+				palette: {
+					primary: {
+						main: mainColor,
+					}
+				}
+			},
+			export: {
+				config: { filter: ( [ k ] ) => k !== 'requests' }
+			}
 		};
 
+		console.log( "The config used", config );
+
+		/*
 		const testConfig = {
 			id: 'mirador-test',
+			selectedTheme: selectedTheme,
 			theme: {
-				transitions: {},
+				palette: {
+					primary: {
+						main: mainColor,
+					}
+				}
 			},
 			thumbnailNavigation: {
 				defaultPosition: 'far-bottom',
 			},
 			windows: [
 				{
-				canvasId: 'https://iiif.bodleian.ox.ac.uk/iiif/canvas/e58b8c60-005c-4c41-a22f-07d49cb25ede.json',
-				manifestId: 'https://iiif.bodleian.ox.ac.uk/iiif/manifest/e32a277e-91e2-4a6d-8ba6-cc4bad230410.json',
-				thumbnailNavigation: 'far-bottom',
-				},
-			],
+					manifestId: 'https://iiif.bodleian.ox.ac.uk/iiif/manifest/e32a277e-91e2-4a6d-8ba6-cc4bad230410.json',
+					canvasId: 'https://iiif.bodleian.ox.ac.uk/iiif/canvas/e58b8c60-005c-4c41-a22f-07d49cb25ede.json',
+					thumbnailNavigation: 'far-bottom',
+					id: "mirador-window-1",
+					maximized: false
+				}
+			]
 		};
+		*/
 
-		// Mount returns viewer with plugins
-		// const miradorInstance = Mirador.viewer( config, MiradorPlugins );
+		// Mount and return viewer with plugins
 		const MiradorInstance = MiradorLib.mount(
 			instanceId,
 			config,
-			// options: "annotationeditor", "canvaslink", "imagecropper", "imagetools", "textoverlay", "share"
+			// see availableMiradorPlugins above:
 			pluginOptions.plugins
 		);
+
+		mw.hook( "ext.iiif.mirador.mounted" ).fire( instanceId );
+
+		// Init the interactive panel (Vue)
+		if ( el.dataset.usePanel == "true" ) {
+			initPanel( el, instanceId );
+			// No support yet for methods below, which work
+			// best with a more static viewer instance.
+			return;
+		}
 
 		if ( typeof MiradorInstance !== 'undefined' ) {
 			initPostMount( MiradorInstance, 'mirador-window-1', manifestIdFromSource );
@@ -178,6 +218,24 @@
 				initPostMount( MiradorInstance, 'mirador-window-1', manifestIdFromSource );
 			}, 1000 );
 		}
+	}
+
+	function initPanel( viewerEl, instanceId ) {
+		const panelEl = viewerEl.parentNode.firstChild;
+		if ( panelEl == null ) { return; }
+
+		// Mark as mounted, just in case
+		if ( panelEl.dataset.mounted ) { return; }
+		panelEl.dataset.mounted = "1";
+
+		const Vue = require( "vue" );
+		const App = require( "ext.iiif.mirador.panel.components" ).MiradorPanel;
+		Vue.createMwApp( App,
+			{
+				viewerId: instanceId,
+				config: panelEl.dataset
+			}
+		).mount( panelEl );
 	}
 
 	function initPostMount( MiradorInstance, canvasWindowId, manifestUrl ) {
@@ -197,6 +255,10 @@
 		options.allowTopMenuButton = ( dataset.allowTopMenuButton ?? "true" ) !== "false";
 		options.highlightAllAnnotations = ( dataset.highlightAllAnnotations ?? "true" ) === "true";
 		options.hideWindowTitle = ( dataset.hideWindowTitle ?? "true" ) === " true";
+
+		options.workspacecontrolpanelenabled = dataset.workspaceControlPanelEnabled == "true";
+		options.showzoomcontrols = dataset.showZoomControls == "true";
+
 		return options;
 	}
 
@@ -320,6 +382,12 @@
 				manifestId: manifestUrl,
 				canvasId: localCanvasId,
 				maximized: options.windowsMaximized,
+				allowClose: options.allowWindowsClose,
+				allowFullscreen: options.allowWindowsFullscreen,
+				// Plugin options
+				annotation: {
+					enabled: pluginOptions.annotationsEnabled
+				},
 				imageToolsEnabled: pluginOptions.imageToolsEnabled,
 				imageToolsOpen: pluginOptions.imageToolsOpen,
 				imageCropper: {
@@ -329,13 +397,9 @@
 				textOverlay: {
 					enabled: pluginOptions.textOverlayEnabled,
 					visible: false
-				},
-				annotation: {
-					enabled: pluginOptions.annotationsEnabled
-				},
-				allowClose: options.allowWindowsClose,
-				allowFullscreen: options.allowWindowsFullscreen
+				}
 			};
+
 			windowsArr[i] = window;
 		}
 		return windowsArr;
@@ -343,11 +407,11 @@
 
 	/**
 	 * 
-	 * @param {*} manifestIdFromSource 
-	 * @param {*} canvasIdFromSource 
-	 * @param {*} allowUrlParams 
-	 * @param {*} valueSep 
-	 * @returns
+	 * @param {string} manifestIdFromSource
+	 * @param {string|} canvasIdFromSource
+	 * @param {boolean} allowUrlParams
+	 * @param {string} valueSep
+	 * @returns {array[array, string|null]}
 	 */
 	function getManifestRefs( manifestIdFromSource, canvasIdFromSource, allowUrlParams, valueSep ) {
 		let iiifManifestUrl = null;
@@ -368,14 +432,14 @@
 			canvasId = canvasIdFromSource;
 		}
 
-		if ( iiifManifestUrl == null ) {
-			return [ null ];
+		if ( iiifManifestUrl == null || iiifManifestUrl == "" ) {
+			return [ [], null ];
 		}
 
 		const manifestArr = iiifManifestUrl.split( valueSep ).map(function(item) {
-			return item.trim();
+			if ( item.trim() !== "" ) { return item.trim() };
 		});
-		return [ manifestArr, canvasId ]
+		return [ manifestArr, canvasId ];
 	}
 
 	/**
@@ -595,7 +659,7 @@
 
 	/**
 	 * @param {object} manifest 
-	 * @returns {int}
+	 * @returns {number}
 	 */
 	function getApiVersionFromManifest( manifest ) {
 		if ( manifest['@context'] == 'http://iiif.io/api/presentation/3/context.json' ) {
@@ -606,5 +670,12 @@
 			return 1;
 		}
 	}
+
+	// Expose these functions to the Vue panel
+	module.exports = {
+		mount: MiradorLib.mount,
+		getController: MiradorLib.getController,
+		available: MiradorLib.available
+	};
 
 }() );

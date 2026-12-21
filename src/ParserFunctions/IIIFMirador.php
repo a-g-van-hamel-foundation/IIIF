@@ -8,6 +8,7 @@
 namespace IIIF\ParserFunctions;
 
 use MediaWiki\Html\Html;
+use MediaWiki\Parser\PPFrame;
 use IIIF\ParserFunctions\IIIFParserFunctionUtils;
 
 class IIIFMirador {
@@ -33,12 +34,14 @@ class IIIFMirador {
 			"thumbnavposition" => "off",// off, far-bottom or far-right
 			"defaultview" => "single",// single, book, gallery
 			"windowsmaximized" => "true",
+			"workspacecontrolpanelenabled" => "true",
 			"allowwindowclose" => "true",
 			"allowwindowfullscreen" => "true",
 			"allowtopmenubutton" => "true",
 			"maincolor" => "#1967d2",
 			"highlightallannotations" => "false",
 			"hidewindowtitle" => "false",
+			"showzoomcontrols" => "true",
 			"valuesep" => "^^",
 			// plugins:
 			"imagetoolsenabled" => "false",
@@ -51,11 +54,30 @@ class IIIFMirador {
 			"textoverlayenabled" => "true",
 			"pageurl" => "",
 			// Whether to allow URL params to deterine the manifest and canvas
-			"allowurlparams" => "false"
+			"allowurlparams" => "false",
+			"panel" => "false",
+			"panelprofileid" => null,
+			"paneldefault" => ""
 		];
-		[ $id, $manifestURL, $canvasID, $catalogUrls, $labelsOnly, $canvasIdsOnly, $theme, $paramWorkspaceType, $paramThumbNavPosition, $windowsDefaultView, $windowsMaximized, $allowWindowClose, $allowWindowFullscreen, $allowTopMenuButton, $mainColor, $highlightAllAnnotations, $hideWindowTitle, $valueSep, $imageToolsEnabled, $imageToolsOpen, $imageCropperEnabled, $canvasLinkEnabled, $annotationsEnabled, $shareEnabled, $textoverlayEnabled, $basePageUrl, $allowUrlParams ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsAllowed ) );
+		[ $id, $manifestURL, $canvasID, $catalogUrls, $labelsOnly, $canvasIdsOnly, $theme, $paramWorkspaceType, $paramThumbNavPosition, $windowsDefaultView, $windowsMaximized, $workspaceControlPanelEnabled, $allowWindowClose, $allowWindowFullscreen, $allowTopMenuButton, $mainColor, $highlightAllAnnotations, $hideWindowTitle, $showZoomControls, $valueSep, $imageToolsEnabled, $imageToolsOpen, $imageCropperEnabled, $canvasLinkEnabled, $annotationsEnabled, $shareEnabled, $textoverlayEnabled, $basePageUrl, $allowUrlParams, $usePanel, $panelProfileId, $panelDefault ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsAllowed ) );
 
-		$parser->getOutput()->addModules( [ 'ext.iiif.mirador.core' ] );
+		$paramsOriginal = [
+			"smwqueryforwindows" => null,
+			"smwqueryforcatalog" => null
+		];
+		[ $smwQueryForWindows, $smwQueryForCatalog ] = array_values( IIIFParserFunctionUtils::extractParams( $frame, $params, $paramsOriginal , true ) );
+
+		/*
+		$test2 = $frame->getArgument( "test" );
+		foreach ( $params as $param ) {
+			$paramExpanded = $frame->expand( $param, PPFrame::NO_ARGS | PPFrame::NO_TEMPLATES );
+			$keyValPair = explode('=', $paramExpanded, 2);
+			$paramName = trim( $keyValPair[0] );
+			if ( $paramName == "test" ) {
+				$value = ( array_key_exists( 1, $keyValPair) ) ? trim( $keyValPair[1] ) : "";
+			}
+		}
+		*/
 
 		$config = [
 			"id" => $id,
@@ -68,12 +90,14 @@ class IIIFMirador {
 			"data-thumbnav-position" => $paramThumbNavPosition,
 			"data-catalog-urls" => $catalogUrls,
 			"data-windows-maximized" => $windowsMaximized,
+			"data-workspace-control-panel-enabled" => $workspaceControlPanelEnabled,
 			"data-windows-defaultview" => $windowsDefaultView,
 			"data-windows-allow-close" => $allowWindowClose,
 			"data-windows-allow-fullscreen" => $allowWindowFullscreen,
 			"data-allow-top-menu-button" => $allowTopMenuButton,
 			"data-highlight-all-annotations" => $highlightAllAnnotations,
 			"data-hide-window-title" => $hideWindowTitle,
+			"data-show-zoom-controls" => $showZoomControls,
 			"data-labels-only" => $labelsOnly,//else null
 			"data-canvasids-only" => $canvasIdsOnly,//else null
 			"data-imagetools-enabled" => $imageToolsEnabled,
@@ -85,10 +109,39 @@ class IIIFMirador {
 			"data-page-url" => $basePageUrl,
 			"data-annotations-enabled" => $annotationsEnabled,
 			"data-valuesep" => $valueSep,
-			"data-allow-url-params" => $allowUrlParams
+			"data-allow-url-params" => $allowUrlParams,
+			// panel
+			"data-use-panel" => $usePanel
 		];
-		$str = Html::element( 'div', $config, "" );
-		return $str;
+
+		$panelConfig = [
+			"class" => "mirador-panel",
+			"data-panel-profile-id" => $panelProfileId,
+			"data-panel-default" => $panelDefault
+		];
+		// SMW queries for panel
+		if ( $smwQueryForWindows ) {
+			$panelConfig["data-smw-query-for-windows"] = base64_encode(
+				trim( str_replace( [ "{{#ask:", "}}" ], "", $smwQueryForWindows ) )
+			);
+		}
+		if ( $smwQueryForCatalog ) {
+			$panelConfig["data-smw-query-for-catalog"] = base64_encode(
+				trim( str_replace( [ "{{#ask:", "}}" ], "", $smwQueryForCatalog ) )
+			);
+		}
+
+		if ( $usePanel == "true" ) {
+			$parser->getOutput()->addModules( [ "ext.iiif.mirador.panel" ] );
+			$viewer = Html::rawElement( 'div', $config, "" );
+			$panel = Html::rawElement( 'div', $panelConfig, "" );
+			$res = Html::rawElement( 'div', [ "class" => "mirador-wrapper" ], $panel . $viewer );
+			return [ $res, 'noparse' => true, 'isHTML' => false ];
+		} else {
+			$parser->getOutput()->addModules( [ "ext.iiif.mirador.core" ] );
+			$viewer = Html::element( 'div', $config, "" );
+			return $viewer;
+		}
 	}
 
 	/**

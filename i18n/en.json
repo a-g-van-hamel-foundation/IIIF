@@ -78,6 +78,13 @@
 	"iiif-annotator-osdviewertools-saturation": "Saturation",
 	"iiif-annotator-osdviewertools-resetfilters": "Reset",
 
+	"iiif-mirador-panel-waiting": "Waiting...",
+	"iiif-mirador-panel-manifest": "Manifest",
+	"iiif-mirador-panel-canvas": "Canvas",
+	"iiif-mirador-panel-canvas-default": "Default canvas",
+	"iiif-mirador-panel-add": "Add",
+	"iiif-mirador-panel-remove": "Remove",
+
 	"tag-iiif-annotator-edit": "IIIF annotator edit",
 	"tag-iiif-annotator-edit-description": "Tag for marking a page edit with the IIIF annotation tool.",
 	"tag-iiif-toc-edit": "IIIF TOC creator edit",

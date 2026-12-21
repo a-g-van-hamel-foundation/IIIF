@@ -272,8 +272,8 @@
 
 		"ext.iiif.draggable": {
 			"es6": true,
-			"packageFiles": ["ext.iiif.draggable.js"],
-			"dependencies": ["ext.iiif.draggable.components", "vue" ]
+			"packageFiles": [ "ext.iiif.draggable.js" ],
+			"dependencies": [ "ext.iiif.draggable.components", "vue" ]
 		},
 		"ext.iiif.draggable.components": {
 			"packageFiles": [
@@ -293,7 +293,6 @@
 			"es6": true,
 			"packageFiles": ["lib-sortable/Sortable.min.js"]
 		},
-
 		"ext.iiif.toc": {
 			"es6": true,
 			"packageFiles": [
@@ -404,6 +403,31 @@
 				"iiif-field-new-tag-text"
 			]
 		},
+		"ext.iiif.form.components": {				
+			"packageFiles": [
+				"components/index-form.js",
+				"stores/veFields.js",
+				"components/composable.useVEField.js",
+				"components/DynamicFormField.vue",
+				"components/FieldLookup.vue",
+				"components/FieldRangeSlider.vue",
+				"components/FieldTextArea.vue",
+				"components/FieldTextEditor.vue",
+				"components/FieldXmlEditor.vue"
+			],
+			"codexComponents": [
+				"CdxButton",
+				"CdxIcon"
+			],
+			"dependencies": [
+				"vue",
+				"pinia",
+				"ext.iiif.lib.vuedraggableplus",
+				"ext.iiif.lib.quill",
+				"ext.iiif.lib.ace",
+				"ext.iiif.lib.ace.utils"
+			]
+		},
 		"ext.iiif.mirador.core": {
 			"packageFiles": [
 				"ext.iiif.mirador.js"
@@ -412,14 +436,56 @@
 				"ext.iiif.mirador.less"
 			],
 			"dependencies": [
+				"vue",
+				"pinia",
 				"ext.iiif.mirador.lib",
 				"ext.iiif.localstorage",
 				"ext.iiif.mirador.annotations",
-				"vue",
 				"mediawiki.api",
 				"mediawiki.user"
 			],
 			"targets": [ "desktop", "mobile" ]
+		},
+		"ext.iiif.mirador.panel": {
+			"packageFiles": [
+				"ext.iiif.mirador.js"
+			],
+			"dependencies": [
+				"vue",
+				"ext.iiif.mirador.lib",
+				"ext.iiif.mirador.panel.components",
+				"ext.iiif.localstorage",
+				"ext.iiif.mirador.annotations",
+				"mediawiki.api",
+				"mediawiki.user"
+			],
+			"styles": [
+				"ext.iiif.mirador.less"
+			],
+			"targets": [ "desktop", "mobile" ]
+		},
+		"ext.iiif.mirador.panel.components": {
+			"packageFiles": [
+				"components/index-mirador.js",
+				"components/MiradorPanel.vue",
+				"components/DynamicFormField.vue",
+				"components/composable.useMiradorWindows.js"
+			],
+			"dependencies": [
+				"ext.iiif.form.components",
+				"@wikimedia/codex"
+			],
+			"messages": [
+				"iiif-mirador-panel-waiting",
+				"iiif-mirador-panel-manifest",
+				"iiif-mirador-panel-canvas",
+				"iiif-mirador-panel-canvas-default",
+				"iiif-mirador-panel-add",
+				"iiif-mirador-panel-remove"
+			],
+			"codexComponents": [
+				"CdxButton", "CdxField", "CdxMessage", "CdxSelect", "CdxTextInput"
+			]
 		},
 		"ext.iiif.mirador.lib": {
 			"packageFiles": [				
